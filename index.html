@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Style Sprint — A Fashion Styling Game</title>
+<meta name="description" content="An interactive styling game for fashion design students: color palettes, silhouette balance, occasion dressing, and fabric sense." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✂️</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="tape-border" aria-hidden="true"></div>
+
+<main id="app">
+
+  <!-- START SCREEN -->
+  <section class="screen" id="screen-start" data-screen>
+    <div class="start-wrap">
+      <p class="eyebrow">A styling game for fashion design students</p>
+      <h1 class="hero-title">STYLE<span class="hero-title-em">SPRINT</span></h1>
+      <p class="hero-sub">Four rounds. One dress form. Prove your eye for color, silhouette, occasion &amp; fabric before the pins run out.</p>
+
+      <div class="dressform-hero" aria-hidden="true">
+        <svg viewBox="0 0 220 320" id="dressform-svg">
+          <ellipse cx="110" cy="300" rx="46" ry="10" fill="var(--color-shadow)"/>
+          <rect x="103" y="230" width="14" height="70" rx="6" fill="var(--color-stand)"/>
+          <path id="df-torso" d="M110 20
+                   C74 20 60 46 62 78
+                   C63 100 70 108 62 128
+                   C54 150 56 180 66 202
+                   C72 216 68 226 74 234
+                   L146 234
+                   C152 226 148 216 154 202
+                   C164 180 166 150 158 128
+                   C150 108 157 100 158 78
+                   C160 46 146 20 110 20 Z"
+                fill="var(--color-canvas)" stroke="var(--color-ink)" stroke-width="3"/>
+          <line x1="110" y1="20" x2="110" y2="234" stroke="var(--color-ink)" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.5"/>
+          <line x1="62" y1="128" x2="158" y2="128" stroke="var(--color-ink)" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.4"/>
+          <circle cx="110" cy="8" r="9" fill="none" stroke="var(--color-ink)" stroke-width="3"/>
+          <g id="df-pins"></g>
+        </svg>
+      </div>
+
+      <button class="btn btn-primary" id="btn-start">Begin the sprint</button>
+      <button class="btn btn-ghost" id="btn-howto">How it works</button>
+      <button class="btn btn-ghost" id="btn-leaderboard">Studio leaderboard</button>
+    </div>
+  </section>
+
+  <!-- HOW TO PLAY -->
+  <section class="screen" id="screen-howto" data-screen hidden>
+    <div class="panel">
+      <p class="eyebrow">Before you pin your look</p>
+      <h2 class="panel-title">How Style Sprint works</h2>
+      <ol class="howto-list">
+        <li><strong>Round 1 — Palette Brief.</strong> Read the client mood, choose the color story that fits.</li>
+        <li><strong>Round 2 — Silhouette Balance.</strong> Pick the silhouette technique that solves the styling goal.</li>
+        <li><strong>Round 3 — Build the Look.</strong> Tap or drag garments, shoes and an accessory onto the dress form for each brief.</li>
+        <li><strong>Round 4 — Fabric Sense.</strong> Choose the fabric that suits the mood and function.</li>
+      </ol>
+      <p class="howto-note">Each question has a 20-second pin timer. Answer quickly for a speed bonus. Your total becomes a studio rank at the end.</p>
+      <button class="btn btn-primary" id="btn-howto-back">Got it</button>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section class="screen" id="screen-leaderboard" data-screen hidden>
+    <div class="panel">
+      <p class="eyebrow">This device</p>
+      <h2 class="panel-title">Studio leaderboard</h2>
+      <ol class="leaderboard-list" id="leaderboard-list"></ol>
+      <p class="howto-note" id="leaderboard-empty" hidden>No looks pinned yet. Play a round to set the first score.</p>
+      <button class="btn btn-ghost" id="btn-clear-scores">Clear scores</button>
+      <button class="btn btn-primary" id="btn-leaderboard-back">Back</button>
+    </div>
+  </section>
+
+  <!-- ROUND INTRO -->
+  <section class="screen" id="screen-round-intro" data-screen hidden>
+    <div class="panel round-intro">
+      <p class="eyebrow" id="round-intro-eyebrow">Round 1 of 4</p>
+      <h2 class="panel-title" id="round-intro-title">Palette Brief</h2>
+      <p class="round-intro-desc" id="round-intro-desc"></p>
+      <button class="btn btn-primary" id="btn-round-start">Start round</button>
+    </div>
+  </section>
+
+  <!-- QUESTION SCREEN -->
+  <section class="screen" id="screen-question" data-screen hidden>
+    <div class="hud">
+      <div class="hud-item">
+        <span class="hud-label">Round</span>
+        <span class="hud-value" id="hud-round">1/4</span>
+      </div>
+      <div class="hud-timer" id="hud-timer-wrap">
+        <svg viewBox="0 0 36 36" class="timer-ring">
+          <circle cx="18" cy="18" r="15.5" class="timer-track"/>
+          <circle cx="18" cy="18" r="15.5" class="timer-fill" id="timer-fill"/>
+        </svg>
+        <span class="hud-timer-num" id="hud-timer-num">20</span>
+      </div>
+      <div class="hud-item hud-item-right">
+        <span class="hud-label">Score</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+    </div>
+
+    <div class="question-wrap">
+      <p class="brief-tag" id="q-tag">CLIENT BRIEF</p>
+      <h3 class="brief-text" id="q-brief"></h3>
+
+      <!-- generic option grid (rounds 1,2,4) -->
+      <div class="option-grid" id="q-options" hidden></div>
+
+      <!-- outfit builder (round 3) -->
+      <div class="builder" id="q-builder" hidden>
+        <div class="builder-form">
+          <svg viewBox="0 0 220 320" id="builder-dressform">
+            <ellipse cx="110" cy="300" rx="46" ry="10" fill="var(--color-shadow)"/>
+            <rect x="103" y="230" width="14" height="70" rx="6" fill="var(--color-stand)"/>
+            <path d="M110 20 C74 20 60 46 62 78 C63 100 70 108 62 128 C54 150 56 180 66 202 C72 216 68 226 74 234 L146 234 C152 226 148 216 154 202 C164 180 166 150 158 128 C150 108 157 100 158 78 C160 46 146 20 110 20 Z"
+                fill="var(--color-canvas)" stroke="var(--color-ink)" stroke-width="3"/>
+            <circle cx="110" cy="8" r="9" fill="none" stroke="var(--color-ink)" stroke-width="3"/>
+          </svg>
+          <div class="builder-slot" data-slot="outfit" id="slot-outfit"><span class="slot-hint">Outfit</span></div>
+          <div class="builder-slot" data-slot="shoes" id="slot-shoes"><span class="slot-hint">Shoes</span></div>
+          <div class="builder-slot" data-slot="accessory" id="slot-accessory"><span class="slot-hint">Accessory</span></div>
+        </div>
+        <div class="builder-tray" id="builder-tray"></div>
+        <p class="builder-help">Tap an item, then tap the matching slot — or drag it straight onto the form.</p>
+      </div>
+
+      <button class="btn btn-primary" id="btn-submit-builder" hidden>Confirm the look</button>
+    </div>
+  </section>
+
+  <!-- ANSWER FEEDBACK TOAST -->
+  <div class="feedback-toast" id="feedback-toast" hidden>
+    <span id="feedback-icon">✓</span>
+    <span id="feedback-text">Correct</span>
+  </div>
+
+  <!-- ROUND RESULT -->
+  <section class="screen" id="screen-round-result" data-screen hidden>
+    <div class="panel">
+      <p class="eyebrow">Round complete</p>
+      <h2 class="panel-title" id="round-result-title">Nicely pinned</h2>
+      <p class="round-result-score"><span id="round-result-points">0</span> points this round</p>
+      <p class="round-result-note" id="round-result-note"></p>
+      <button class="btn btn-primary" id="btn-next-round">Continue</button>
+    </div>
+  </section>
+
+  <!-- FINAL RESULT -->
+  <section class="screen" id="screen-final" data-screen hidden>
+    <div class="panel final-panel">
+      <p class="eyebrow">Final look</p>
+      <h2 class="panel-title" id="final-rank">Junior Stylist</h2>
+      <div class="final-score-row">
+        <span class="final-score-num" id="final-score">0</span>
+        <span class="final-score-den">/ <span id="final-score-max">270</span></span>
+      </div>
+      <p class="final-note" id="final-note"></p>
+
+      <div class="final-breakdown" id="final-breakdown"></div>
+
+      <div class="name-entry" id="name-entry">
+        <input type="text" id="name-input" maxlength="18" placeholder="Name for the leaderboard" autocomplete="off" />
+        <button class="btn btn-primary" id="btn-save-score">Pin my score</button>
+      </div>
+
+      <button class="btn btn-ghost" id="btn-play-again">Sprint again</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>Style Sprint · built for the fashion design studio · open <code>index.html</code> to play offline</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
